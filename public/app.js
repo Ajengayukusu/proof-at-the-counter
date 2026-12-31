@@ -361,8 +361,15 @@ function saveVerdictCard() {
   canvas.width = 1200;
   canvas.height = Math.max(860, receiptHeight + 120);
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#1d4ed8";
+  ctx.fillStyle = "#fffaf0";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const shelfColors = ["#d92b2b", "#0e9f6e", "#ffd23f", "#1d4ed8", "#0e7490", "#ea580c"];
+  shelfColors.forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(i * 200, 0, 200, 26);
+  });
+  ctx.fillStyle = "#1d4ed8";
+  ctx.fillRect(0, canvas.height - 34, canvas.width, 34);
   ctx.fillStyle = "#fffdf4";
   ctx.fillRect(90, 60, 1020, canvas.height - 120);
   ctx.fillStyle = "#17233b";

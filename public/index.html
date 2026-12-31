@@ -9,90 +9,119 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Proof at the Counter: My 2026, Challenged by Gemini">
 <meta property="og:description" content="Put my 2026 on the counter. Challenge the claim. Gemini checks what the evidence can carry.">
+<meta property="og:image" content="counter-scene.jpg">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#counter">Skip to the counter</a>
 <header class="topbar">
-  <span class="brand">Proof at the Counter</span>
-  <span class="topbar-note">Ajeng's 2026 archive</span>
+  <a class="brand" href="#counter">Proof at the Counter<span class="brand-dot" aria-hidden="true"></span></a>
+  <nav class="page-nav" aria-label="Page">
+    <a href="#counter">Counter</a>
+    <a href="#calendar">Calendar</a>
+    <a href="#shelf">Shelf</a>
+    <a href="#how">How</a>
+  </nav>
   <span class="mode-pill" id="modePill">Checking mode</span>
 </header>
 
 <main>
   <section class="counter" id="counter" aria-labelledby="headline">
-    <div class="counter-copy">
-      <h1 id="headline">Put my 2026 on the counter.</h1>
-      <p class="sub">Challenge the claim. Gemini checks what the evidence can carry.</p>
-
-      <div class="preset-row" role="group" aria-label="Preset claims">
-        <span class="preset-label">Try one:</span>
-        <div id="presets"></div>
-      </div>
-
-      <form id="claimForm">
-        <label for="claimInput">Or write your own claim about my 2026</label>
-        <textarea id="claimInput" rows="3" maxlength="240" autocomplete="off" aria-describedby="charCount"
-          placeholder="Example: SponsorGuard finished in the Pharos Top 5."></textarea>
-        <div class="form-row">
-          <span class="char-count" id="charCount">0 / 240</span>
-          <button type="submit" class="challenge-btn" id="challengeBtn">Challenge this claim</button>
-        </div>
-        <div class="form-error" id="formError" hidden>
-          <span id="formErrorText" role="alert"></span>
-          <button type="button" id="retryBtn" hidden>Try again</button>
-        </div>
-      </form>
+    <div class="plastic-shelf" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span><span></span>
     </div>
 
-    <div class="receipt-wrap">
-      <p class="sr-only" id="verdictAnnouncer" role="status"></p>
-      <div class="receipt" id="receipt" aria-busy="false">
-        <div class="receipt-empty" id="receiptEmpty">
-          <p class="receipt-shop">COUNTER No. 2026</p>
-          <p>Your verdict prints here.</p>
-          <p class="receipt-hint">Supported, Overstated, or Unproven, with the evidence cards cited.</p>
+    <div class="counter-grid">
+      <div class="counter-copy">
+        <p class="archive-line">Ajeng's 2026 archive</p>
+        <h1 id="headline">Put my 2026 on the <span class="marker">counter.</span></h1>
+        <p class="sub">Challenge the claim. Gemini checks what the evidence can carry.</p>
+        <p class="rule-motif" aria-hidden="true"><span class="rule-bar"></span><span class="rule-dot"></span></p>
+
+        <div class="preset-row" role="group" aria-label="Preset claims">
+          <span class="preset-label">Try one:</span>
+          <div id="presets"></div>
         </div>
-        <div class="receipt-loading" id="receiptLoading" hidden>
-          <p class="receipt-shop">COUNTER No. 2026</p>
-          <p class="checking">Checking the evidence<span class="dots" aria-hidden="true"></span></p>
-          <p class="receipt-hint">Reading the evidence cards and checking every citation. Gemini can take a few seconds.</p>
-          <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
-        </div>
-        <div class="receipt-body" id="receiptBody" hidden>
-          <p class="receipt-shop">COUNTER No. 2026</p>
-          <p class="receipt-claim" id="receiptClaim"></p>
-          <p class="stamp" id="verdictStamp" tabindex="-1"></p>
-          <p class="corrected" id="correctedClaim"></p>
-          <p class="explanation" id="explanation"></p>
-          <div class="citation-block">
-            <p class="block-label">Evidence cited</p>
-            <ul class="citations" id="citations"></ul>
+
+        <form id="claimForm">
+          <label for="claimInput">Or write your own claim about my 2026</label>
+          <textarea id="claimInput" rows="3" maxlength="240" autocomplete="off" aria-describedby="charCount"
+            placeholder="Example: SponsorGuard finished in the Pharos Top 5."></textarea>
+          <div class="form-row">
+            <span class="char-count" id="charCount">0 / 240</span>
+            <button type="submit" class="challenge-btn" id="challengeBtn">Challenge this claim</button>
           </div>
-          <p class="missing"><span class="block-label">Missing proof</span> <span id="missingProof"></span></p>
-          <p class="rule" id="ruleLearned"></p>
-          <p class="source-note" id="sourceNote"></p>
-          <div class="receipt-actions">
-            <button type="button" class="btn-primary" id="shareBtn">Share verdict</button>
-            <button type="button" class="btn-ghost" id="saveBtn">Save verdict card</button>
-            <button type="button" class="btn-ghost" id="copyBtn">Copy verdict</button>
+          <div class="form-error" id="formError" hidden>
+            <span id="formErrorText" role="alert"></span>
+            <button type="button" id="retryBtn" hidden>Try again</button>
           </div>
-          <p class="copy-status" id="copyStatus" role="status"></p>
+        </form>
+      </div>
+
+      <div class="receipt-wrap">
+        <figure class="scene-photo">
+          <img src="counter-scene.jpg" width="1000" height="629" fetchpriority="high"
+            alt="Illustration of a plastic shop counter in cobalt blue, with colourful shelves of stools and containers, a receipt printer, a wall calendar, and a red Overstated stamp.">
+        </figure>
+        <p class="sr-only" id="verdictAnnouncer" role="status"></p>
+        <div class="receipt" id="receipt" aria-busy="false">
+          <div class="receipt-empty" id="receiptEmpty">
+            <p class="receipt-shop">COUNTER No. 2026</p>
+            <p class="receipt-big">Your verdict prints here.</p>
+            <p class="receipt-hint">Supported, Overstated, or Unproven, with the evidence cards cited.</p>
+            <p class="receipt-stamps" aria-hidden="true">
+              <span class="mini-stamp supported">Supported</span>
+              <span class="mini-stamp overstated">Overstated</span>
+              <span class="mini-stamp unproven">Unproven</span>
+            </p>
+          </div>
+          <div class="receipt-loading" id="receiptLoading" hidden>
+            <p class="receipt-shop">COUNTER No. 2026</p>
+            <p class="checking">Checking the evidence<span class="dots" aria-hidden="true"></span></p>
+            <p class="receipt-hint">Reading the evidence cards and checking every citation. Gemini can take a few seconds.</p>
+            <div class="skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="receipt-body" id="receiptBody" hidden>
+            <p class="receipt-shop">COUNTER No. 2026</p>
+            <p class="receipt-claim" id="receiptClaim"></p>
+            <p class="stamp" id="verdictStamp" tabindex="-1"></p>
+            <p class="corrected" id="correctedClaim"></p>
+            <p class="explanation" id="explanation"></p>
+            <div class="citation-block">
+              <p class="block-label">Evidence cited</p>
+              <ul class="citations" id="citations"></ul>
+            </div>
+            <p class="missing"><span class="block-label">Missing proof</span> <span id="missingProof"></span></p>
+            <p class="rule" id="ruleLearned"></p>
+            <p class="source-note" id="sourceNote"></p>
+            <div class="receipt-actions">
+              <button type="button" class="btn-primary" id="shareBtn">Share verdict</button>
+              <button type="button" class="btn-ghost" id="saveBtn">Save verdict card</button>
+              <button type="button" class="btn-ghost" id="copyBtn">Copy verdict</button>
+            </div>
+            <p class="copy-status" id="copyStatus" role="status"></p>
+          </div>
         </div>
       </div>
     </div>
+    <div class="counter-edge" aria-hidden="true"></div>
   </section>
 
-  <section class="calendar" aria-labelledby="calendarTitle">
+  <section class="calendar" id="calendar" aria-labelledby="calendarTitle">
     <div class="section-head">
       <h2 id="calendarTitle">The year on the wall</h2>
       <p>Curated proof concentrates in Nov and Dec. Empty months stay empty.</p>
     </div>
-    <ol class="months" id="months"></ol>
+    <div class="calendar-sheet">
+      <div class="calendar-binding" aria-hidden="true"></div>
+      <ol class="months" id="months"></ol>
+    </div>
   </section>
 
-  <section class="shelf" aria-labelledby="shelfTitle">
+  <section class="shelf" id="shelf" aria-labelledby="shelfTitle">
     <div class="section-head">
       <h2 id="shelfTitle">Evidence shelf</h2>
       <p>Sixteen cards. Wins claimed: zero. Everything else is on the shelf.</p>
@@ -108,8 +137,10 @@
     <p class="shelf-empty" id="shelfEmpty" hidden>No card matches. Clear the search or pick another outcome.</p>
   </section>
 
-  <section class="how" aria-labelledby="howTitle">
-    <h2 id="howTitle">How this verdict was built</h2>
+  <section class="how" id="how" aria-labelledby="howTitle">
+    <div class="section-head">
+      <h2 id="howTitle">How this verdict was built</h2>
+    </div>
     <ol class="how-steps">
       <li><strong>Retrieve.</strong> The server picks the evidence cards nearest your claim.</li>
       <li><strong>Judge.</strong> Gemini answers in structured JSON, citing card ids only.</li>
@@ -125,7 +156,7 @@
   <p>Statuses are a 31 Dec 2026 snapshot. Submitted, accepted, and verified never mean won.</p>
 </footer>
 
-<noscript><p style="padding:16px;font-weight:700">This counter needs JavaScript to challenge a claim and print a verdict.</p></noscript>
+<noscript><p class="noscript-note">This counter needs JavaScript to challenge a claim and print a verdict.</p></noscript>
 <script src="app.js"></script>
 </body>
 </html>

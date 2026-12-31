@@ -92,7 +92,7 @@
   {
     "name": "desktop verdict card download",
     "ok": true,
-    "detail": "140866"
+    "detail": "140913"
   },
   {
     "name": "desktop console clean",
@@ -192,7 +192,7 @@
   {
     "name": "mobile verdict card download",
     "ok": true,
-    "detail": "140866"
+    "detail": "140913"
   },
   {
     "name": "mobile console clean",
@@ -247,7 +247,7 @@
   {
     "name": "loading receipt inside mobile viewport",
     "ok": true,
-    "detail": "16.078125"
+    "detail": "119.54447937011719"
   },
   {
     "name": "focus lands on verdict stamp",
