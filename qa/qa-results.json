@@ -1,0 +1,207 @@
+[
+  {
+    "name": "desktop cold open title",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop mode pill",
+    "ok": true,
+    "detail": "Counter mode"
+  },
+  {
+    "name": "desktop no horizontal overflow",
+    "ok": true,
+    "detail": "overflow=0"
+  },
+  {
+    "name": "desktop 16 cards rendered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop 12 months rendered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop preset verdict Supported",
+    "ok": true,
+    "detail": "SUPPORTED"
+  },
+  {
+    "name": "desktop citations shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop cited cards highlighted",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop free claim Overstated",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop counter mode labelled",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop hostile input inert",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop hostile claim shown as text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop empty claim error",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop citation jump keeps cards",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop Lost filter shows 6",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop search narrows",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop empty search state",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop reset shows 16",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "desktop verdict card download",
+    "ok": true,
+    "detail": "139833"
+  },
+  {
+    "name": "desktop console clean",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile cold open title",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile mode pill",
+    "ok": true,
+    "detail": "Counter mode"
+  },
+  {
+    "name": "mobile no horizontal overflow",
+    "ok": true,
+    "detail": "overflow=0"
+  },
+  {
+    "name": "mobile 16 cards rendered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile 12 months rendered",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile preset verdict Supported",
+    "ok": true,
+    "detail": "SUPPORTED"
+  },
+  {
+    "name": "mobile citations shown",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile cited cards highlighted",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile free claim Overstated",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile counter mode labelled",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile hostile input inert",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile hostile claim shown as text",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile empty claim error",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile citation jump keeps cards",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile Lost filter shows 6",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile search narrows",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile empty search state",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile reset shows 16",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "mobile verdict card download",
+    "ok": true,
+    "detail": "139833"
+  },
+  {
+    "name": "mobile console clean",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "reduced motion verdict Unproven",
+    "ok": true,
+    "detail": ""
+  }
+]

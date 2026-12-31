@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof at the Counter: My 2026, Challenged by Gemini</title>
+<meta name="description" content="Put my 2026 on the counter. Challenge the claim. Gemini checks what the evidence can carry.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#counter">Skip to the counter</a>
+<header class="topbar">
+  <span class="brand">Proof at the Counter</span>
+  <span class="topbar-note">Ajeng's 2026 archive</span>
+  <span class="mode-pill" id="modePill">Checking mode</span>
+</header>
+
+<main>
+  <section class="counter" id="counter" aria-labelledby="headline">
+    <div class="counter-copy">
+      <h1 id="headline">Put my 2026 on the counter.</h1>
+      <p class="sub">Challenge the claim. Gemini checks what the evidence can carry.</p>
+
+      <div class="preset-row" role="group" aria-label="Preset claims">
+        <span class="preset-label">Try one:</span>
+        <div id="presets"></div>
+      </div>
+
+      <form id="claimForm">
+        <label for="claimInput">Or write your own claim about my 2026</label>
+        <textarea id="claimInput" rows="3" maxlength="240" autocomplete="off"
+          placeholder="Example: SponsorGuard finished in the Pharos Top 5."></textarea>
+        <div class="form-row">
+          <span class="char-count" id="charCount">0 / 240</span>
+          <button type="submit" class="challenge-btn" id="challengeBtn">Challenge this claim</button>
+        </div>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+      </form>
+    </div>
+
+    <div class="receipt-wrap">
+      <div class="receipt" id="receipt" aria-live="polite">
+        <div class="receipt-empty" id="receiptEmpty">
+          <p class="receipt-shop">COUNTER No. 2026</p>
+          <p>Your verdict prints here.</p>
+          <p class="receipt-hint">Supported, Overstated, or Unproven, with the evidence cards cited.</p>
+        </div>
+        <div class="receipt-loading" id="receiptLoading" hidden>
+          <p class="receipt-shop">COUNTER No. 2026</p>
+          <p class="checking">Checking the evidence<span class="dots" aria-hidden="true"></span></p>
+        </div>
+        <div class="receipt-body" id="receiptBody" hidden>
+          <p class="receipt-shop">COUNTER No. 2026</p>
+          <p class="receipt-claim" id="receiptClaim"></p>
+          <p class="stamp" id="verdictStamp"></p>
+          <p class="corrected" id="correctedClaim"></p>
+          <p class="explanation" id="explanation"></p>
+          <div class="citation-block">
+            <p class="block-label">Evidence cited</p>
+            <ul class="citations" id="citations"></ul>
+          </div>
+          <p class="missing"><span class="block-label">Missing proof</span> <span id="missingProof"></span></p>
+          <p class="rule" id="ruleLearned"></p>
+          <p class="source-note" id="sourceNote"></p>
+          <div class="receipt-actions">
+            <button type="button" id="saveBtn">Save verdict card</button>
+            <button type="button" id="copyBtn">Copy verdict</button>
+          </div>
+          <p class="copy-status" id="copyStatus" role="status"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="calendar" aria-labelledby="calendarTitle">
+    <div class="section-head">
+      <h2 id="calendarTitle">The year on the wall</h2>
+      <p>Curated proof concentrates in Nov and Dec. Empty months stay empty.</p>
+    </div>
+    <ol class="months" id="months"></ol>
+  </section>
+
+  <section class="shelf" aria-labelledby="shelfTitle">
+    <div class="section-head">
+      <h2 id="shelfTitle">Evidence shelf</h2>
+      <p>Sixteen cards. Wins claimed: zero. Everything else is on the shelf.</p>
+    </div>
+    <div class="shelf-tools">
+      <div class="filters" role="group" aria-label="Filter by outcome" id="filters"></div>
+      <label class="search-label">Search cards
+        <input type="search" id="searchInput" placeholder="vault, games, verified">
+      </label>
+    </div>
+    <p class="shelf-count" id="shelfCount" role="status"></p>
+    <div class="cards" id="cards"></div>
+    <p class="shelf-empty" id="shelfEmpty" hidden>No card matches. Clear the search or pick another outcome.</p>
+  </section>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How this verdict was built</h2>
+    <ol class="how-steps">
+      <li><strong>Retrieve.</strong> The server picks the evidence cards nearest your claim.</li>
+      <li><strong>Judge.</strong> Gemini answers in structured JSON, citing card ids only.</li>
+      <li><strong>Validate.</strong> The server rejects any verdict with invented citations or URLs.</li>
+      <li><strong>Fall back honestly.</strong> If Gemini is unavailable, Counter mode answers and says so on the receipt.</li>
+    </ol>
+    <p class="how-note">No login, no wallet, no API key from you. Your claim is checked, not stored.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Proof at the Counter, built for the DEV New Year Challenge, Google AI category.</p>
+  <p>Statuses are a 31 Dec 2026 snapshot. Submitted, accepted, and verified never mean won.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

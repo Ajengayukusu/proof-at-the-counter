@@ -1,0 +1,1 @@
+{"description":"Ajeng's 2026 archive. Challenge a claim, Gemini checks the evidence, citations are validated server side.","engines":{"node":">=20"},"name":"proof-at-the-counter","private":true,"scripts":{"start":"node server.mjs","test":"node --test tests/*.test.mjs"},"type":"module","version":"1.0.0"}
