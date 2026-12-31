@@ -356,6 +356,10 @@ test("gemini honest version claiming year long work is rejected for curated pres
     "I shipped hard in late 2026 and learned in public, but the results do not yet prove I am ready."
   );
   assert.ok(!/\ball year\b/i.test(body.correctedClaim));
+  // Gemini answered and the semantic gate rejected it, so the notice
+  // must not claim Gemini was unavailable.
+  assert.match(body.notice, /did not pass the archive evidence check/);
+  assert.doesNotMatch(body.notice, /Gemini is unavailable/);
 });
 
 test("circuit breaker defaults are soft: 5 failures, 30s cooldown", () => {
