@@ -18,7 +18,8 @@ category. No login, no wallet, no API key from the judge.
 - Counter mode fallback, labelled on every receipt, when Gemini is
   unavailable, rate limited, or cooling down after errors.
 - Rate limit per hashed IP, daily cap, circuit breaker, short claim cache.
-- Saveable verdict card as PNG and copyable Markdown. No judge data stored.
+- Saveable verdict card as PNG and copyable Markdown. Claims are cached
+  briefly to answer repeats. No account data is kept.
 - Calendar wall that shows proof concentrating in Nov and Dec 2026. Empty
   months stay empty.
 

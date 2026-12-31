@@ -2,6 +2,7 @@
 Chromium at desktop and mobile sizes, checks console, overflow, the full
 judge path, hostile input, filters, search, citation jump, and download."""
 import json
+import struct
 import subprocess
 import sys
 import time
@@ -116,6 +117,118 @@ def main():
                 page.screenshot(path=str(SHOTS / f"{label}-full.png"), full_page=True)
                 check(f"{label} console clean", len(errors) == 0, "; ".join(errors[:3]))
                 page.close()
+
+
+            # --- Upgrade checks: focus, loading, share, error, targets ---
+            page = browser.new_page(viewport={"width": 390, "height": 844})
+            page.goto(BASE, wait_until="networkidle")
+            page.focus("button.filter-btn:text-is('Lost')")
+            page.keyboard.press("Enter")
+            page.wait_for_timeout(200)
+            check("filter keeps keyboard focus", page.evaluate("document.activeElement.textContent") == "Lost",
+                  page.evaluate("document.activeElement.tagName"))
+            check("focus outline is ink not highlighter",
+                  page.evaluate("getComputedStyle(document.activeElement).outlineColor") == "rgb(23, 35, 59)",
+                  page.evaluate("getComputedStyle(document.activeElement).outlineColor"))
+            page.click("button.filter-btn:text-is('All')")
+            check("open proof target at least 44px",
+                  page.evaluate("document.querySelector('.card a').getBoundingClientRect().height") >= 44,
+                  str(page.evaluate("document.querySelector('.card a').getBoundingClientRect().height")))
+            check("search target at least 44px",
+                  page.evaluate("document.querySelector('#searchInput').getBoundingClientRect().height") >= 44)
+            check("claim input described by counter",
+                  page.evaluate("document.querySelector('#claimInput').getAttribute('aria-describedby')") == "charCount")
+            check("receipt is not one giant live region",
+                  page.evaluate("document.querySelector('#receipt').getAttribute('aria-live')") is None)
+
+            # Loading state: slow challenge, receipt must come into view on mobile
+            page.evaluate("""() => { const f = window.fetch; window.__realFetch = f;
+              window.fetch = async (...a) => { if (String(a[0]).includes('challenge'))
+                await new Promise(r => setTimeout(r, 2200)); return f(...a); }; }""")
+            page.evaluate("window.scrollTo(0, 0)")
+            page.click("text=Building alone made me faster.")
+            page.wait_for_timeout(500)
+            check("loading skeleton visible", page.is_visible("#receiptLoading"))
+            check("loading aria-busy true", page.evaluate("document.querySelector('#receipt').getAttribute('aria-busy')") == "true")
+            check("presets aria-disabled while loading",
+                  page.evaluate("[...document.querySelectorAll('.preset-btn')].every(b => b.getAttribute('aria-disabled') === 'true')"))
+            check("loading receipt inside mobile viewport",
+                  page.evaluate("document.querySelector('#receipt').getBoundingClientRect().top") < 844,
+                  str(page.evaluate("document.querySelector('#receipt').getBoundingClientRect().top")))
+            page.screenshot(path=str(SHOTS / "mobile-loading.png"))
+            page.wait_for_selector("#receiptBody:not([hidden])", timeout=8000)
+            page.wait_for_timeout(300)
+            check("focus lands on verdict stamp", page.evaluate("document.activeElement.id") == "verdictStamp",
+                  page.evaluate("document.activeElement.tagName + '#' + document.activeElement.id"))
+            check("announcer speaks verdict", "Verdict:" in page.inner_text("#verdictAnnouncer"),
+                  page.inner_text("#verdictAnnouncer")[:60])
+            page.evaluate("window.fetch = window.__realFetch")
+            page.screenshot(path=str(SHOTS / "mobile-verdict-in-view.png"))
+
+            # Share + copy carry the page URL
+            page.evaluate("""() => { window.__shared = null; window.__copied = null;
+              Object.defineProperty(navigator, 'share', { configurable: true,
+                value: async (d) => { window.__shared = d; } });
+              Object.defineProperty(navigator, 'clipboard', { configurable: true,
+                value: { writeText: async (t) => { window.__copied = t; } } }); }""")
+            page.click("#shareBtn")
+            page.wait_for_timeout(200)
+            check("native share called with verdict and url",
+                  page.evaluate("window.__shared && window.__shared.text.includes('Verdict:') && window.__shared.url.startsWith('http')"))
+            page.click("#copyBtn")
+            page.wait_for_timeout(200)
+            check("copied markdown includes challenge url",
+                  page.evaluate("window.__copied && window.__copied.includes('Challenge a claim yourself: http')"))
+            page.close()
+
+            # Error state keeps last verdict and offers retry; long verdict PNG grows
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.goto(BASE, wait_until="networkidle")
+            page.click("text=I kept shipping through December 2026.")
+            page.wait_for_selector("#receiptBody:not([hidden])")
+            page.route("**/api/challenge", lambda r: r.abort())
+            page.fill("#claimInput", "SponsorGuard finished in the Pharos Top 5.")
+            page.click("#challengeBtn")
+            page.wait_for_selector("#formError:not([hidden])")
+            check("error state visible with retry", page.is_visible("#retryBtn"))
+            check("error keeps previous verdict on receipt", page.is_visible("#receiptBody"))
+            page.screenshot(path=str(SHOTS / "desktop-error-retry.png"))
+            page.unroute("**/api/challenge")
+            page.click("#retryBtn")
+            page.wait_for_selector("#verdictStamp:text-is('Overstated')", timeout=5000)
+            check("retry recovers to a verdict", True)
+
+            long_verdict = {
+                "claim": "x" * 240, "verdict": "Overstated",
+                "correctedClaim": "The honest version is much narrower than the claim that was written on the counter today. " * 3,
+                "explanation": "Evidence does not carry it.", "missingProof": "A public result.",
+                "ruleLearned": "Submitted, accepted, and verified never mean won, no matter how the sentence is dressed up. " * 2,
+                "citations": [{"id": "a", "title": "A very long evidence card title that keeps going and going", "proofLevel": "Public link", "link": None},
+                              {"id": "b", "title": "Another long evidence card title for the shelf", "proofLevel": "Snapshot", "link": None}],
+                "source": "counter", "cached": False,
+            }
+            page.route("**/api/challenge", lambda r: r.fulfill(
+                status=200, content_type="application/json", body=json.dumps(long_verdict)))
+            page.fill("#claimInput", "x" * 240)
+            page.click("#challengeBtn")
+            page.wait_for_selector("#receiptBody:not([hidden])")
+            with page.expect_download(timeout=5000) as dl:
+                page.click("#saveBtn")
+            long_path = SHOTS / "desktop-verdict-card-long.png"
+            dl.value.save_as(str(long_path))
+            png_h = struct.unpack(">I", long_path.read_bytes()[20:24])[0]
+            check("long verdict PNG grows past 860px instead of clipping", png_h > 860, f"height={png_h}")
+            check("long unbroken claim does not overflow receipt",
+                  page.evaluate("document.querySelector('#receipt').scrollWidth <= document.querySelector('#receipt').clientWidth + 1"))
+            page.close()
+
+            # Narrow phone
+            page = browser.new_page(viewport={"width": 320, "height": 700})
+            page.goto(BASE, wait_until="networkidle")
+            check("320px no horizontal overflow",
+                  page.evaluate("document.documentElement.scrollWidth - window.innerWidth") <= 0)
+            page.screenshot(path=str(SHOTS / "mobile-320-cold-open.png"))
+            page.close()
 
             # Reduced motion
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")

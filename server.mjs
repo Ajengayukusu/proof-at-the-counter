@@ -7,7 +7,8 @@ import { CARDS, PRESETS } from "./lib/evidence.mjs";
 import {
   normalizeClaim,
   counterModeVerdict,
-  geminiVerdict,
+  challengeVerdict,
+  isCacheableVerdict,
   shapeResponse,
   publicCard,
   RateLimiter,
@@ -83,24 +84,12 @@ async function handleChallenge(req, res) {
     return send(res, 200, JSON.stringify({ ...hit.body, source: hit.body.source, cached: true }));
   }
 
-  let body;
-  if (GEMINI_API_KEY && !breaker.isOpen()) {
-    try {
-      const verdict = await geminiVerdict(claim, { apiKey: GEMINI_API_KEY, model: GEMINI_MODEL });
-      breaker.recordSuccess();
-      body = shapeResponse(verdict, claim);
-    } catch {
-      breaker.recordFailure();
-      body = shapeResponse(counterModeVerdict(claim), claim);
-      body.notice = "Gemini is unavailable, so this verdict uses the evidence rules built into the archive.";
-    }
-  } else {
-    body = shapeResponse(counterModeVerdict(claim), claim);
-    body.notice = GEMINI_API_KEY
-      ? "Gemini is cooling down after errors, so this verdict uses the evidence rules built into the archive."
-      : "Counter mode. Gemini is not connected on this deployment, so this verdict uses the evidence rules built into the archive.";
-  }
-  cache.set(cacheKey, { at: Date.now(), body });
+  const body = await challengeVerdict(claim, {
+    apiKey: GEMINI_API_KEY,
+    model: GEMINI_MODEL,
+    breaker,
+  });
+  if (isCacheableVerdict(body)) cache.set(cacheKey, { at: Date.now(), body });
   return send(res, 200, JSON.stringify(body));
 }
 

@@ -7,6 +7,9 @@ import {
   counterModeVerdict,
   validateVerdict,
   geminiVerdict,
+  challengeVerdict,
+  isCacheableVerdict,
+  GEMINI_RETRY,
   RateLimiter,
   CircuitBreaker,
 } from "../lib/verdict.mjs";
@@ -140,7 +143,7 @@ test("gemini contract: structured JSON accepted after validation", async () => {
   assert.equal(verdict.verdict, "Overstated");
 });
 
-test("gemini contract: invented citation is rejected whole", async () => {
+test("gemini contract: invented citation is rejected whole, never retried", async () => {
   const payload = {
     verdict: "Supported",
     correctedClaim: "A corrected claim with enough length.",
@@ -149,25 +152,171 @@ test("gemini contract: invented citation is rejected whole", async () => {
     missingProof: "Missing proof named here.",
     ruleLearned: "A short rule sentence.",
   };
+  let calls = 0;
+  const counting = async (url, options) => {
+    calls += 1;
+    return fakeGemini(payload)(url, options);
+  };
   await assert.rejects(
     geminiVerdict("Any claim here.", {
       apiKey: "test-key-not-real",
       model: "gemini-3.5-flash-lite",
-      fetchImpl: fakeGemini(payload),
+      fetchImpl: counting,
+      sleepImpl: async () => {},
     }),
     /rejected/
   );
+  assert.equal(calls, 1);
 });
 
-test("gemini contract: http failure throws for fallback", async () => {
+test("gemini contract: http failure throws for fallback after retries", async () => {
+  let calls = 0;
+  const counting = async (url, options) => {
+    calls += 1;
+    return fakeGemini({}, { ok: false, status: 429 })(url, options);
+  };
   await assert.rejects(
     geminiVerdict("Any claim here.", {
       apiKey: "test-key-not-real",
       model: "gemini-3.5-flash-lite",
-      fetchImpl: fakeGemini({}, { ok: false, status: 429 }),
+      fetchImpl: counting,
+      sleepImpl: async () => {},
     }),
     /429/
   );
+  assert.equal(calls, GEMINI_RETRY.attempts);
+});
+
+// Sequence mock: each entry is a response object, an Error to throw, or a
+// function (url, options) => response. Records call count and the retry
+// pauses the code asked for, without really waiting.
+function sequenceGemini(steps) {
+  const state = { calls: 0, sleeps: [] };
+  const fetchImpl = async (url, options) => {
+    const step = steps[Math.min(state.calls, steps.length - 1)];
+    state.calls += 1;
+    if (typeof step === "function") return step(url, options);
+    if (step instanceof Error) throw step;
+    return step;
+  };
+  const sleepImpl = async (ms) => {
+    state.sleeps.push(ms);
+  };
+  return { fetchImpl, sleepImpl, state };
+}
+
+const httpStep = (status) => ({ ok: false, status, json: async () => ({}) });
+const emptyStep = () => ({
+  ok: true,
+  status: 200,
+  json: async () => ({ candidates: [{ content: { parts: [{ text: "" }] } }] }),
+});
+function okStep(claim) {
+  const payload = {
+    verdict: "Overstated",
+    correctedClaim: "SponsorGuard finished outside the Pharos Top 5.",
+    explanation: "The Pharos card records a finish outside the Top 5 with no prize.",
+    citationIds: retrieve(claim).map((r) => r.id).slice(0, 2),
+    missingProof: "An official Top 5 list naming SponsorGuard.",
+    ruleLearned: "Outside the Top 5 is a result, not almost a prize.",
+  };
+  return {
+    ok: true,
+    status: 200,
+    json: async () => ({
+      candidates: [{ content: { parts: [{ text: JSON.stringify(payload) }] } }],
+    }),
+  };
+}
+const RETRY_CLAIM = "SponsorGuard finished in the Pharos Top 5.";
+const retryOpts = (mock, extra = {}) => ({
+  apiKey: "test-key-not-real",
+  model: "gemini-3.5-flash-lite",
+  fetchImpl: mock.fetchImpl,
+  sleepImpl: mock.sleepImpl,
+  ...extra,
+});
+
+test("retry: 503 twice then success, pauses 400ms then 1000ms", async () => {
+  const mock = sequenceGemini([httpStep(503), httpStep(503), okStep(RETRY_CLAIM)]);
+  const verdict = await geminiVerdict(RETRY_CLAIM, retryOpts(mock));
+  assert.equal(verdict.source, "gemini");
+  assert.equal(verdict.verdict, "Overstated");
+  assert.equal(mock.state.calls, 3);
+  assert.deepEqual(mock.state.sleeps, [400, 1000]);
+  assert.deepEqual(GEMINI_RETRY, { attempts: 3, timeoutMs: 8000, delaysMs: [400, 1000] });
+});
+
+test("retry: empty response then success", async () => {
+  const mock = sequenceGemini([emptyStep(), okStep(RETRY_CLAIM)]);
+  const verdict = await geminiVerdict(RETRY_CLAIM, retryOpts(mock));
+  assert.equal(verdict.source, "gemini");
+  assert.equal(mock.state.calls, 2);
+  assert.deepEqual(mock.state.sleeps, [400]);
+});
+
+test("retry: network error then success", async () => {
+  const mock = sequenceGemini([new TypeError("fetch failed"), okStep(RETRY_CLAIM)]);
+  const verdict = await geminiVerdict(RETRY_CLAIM, retryOpts(mock));
+  assert.equal(verdict.source, "gemini");
+  assert.equal(mock.state.calls, 2);
+});
+
+test("retry: attempt timeout aborts and the next attempt succeeds", async () => {
+  const hangUntilAbort = (url, options) =>
+    new Promise((resolve, reject) => {
+      options.signal.addEventListener("abort", () => {
+        const err = new Error("The operation was aborted");
+        err.name = "AbortError";
+        reject(err);
+      });
+    });
+  const mock = sequenceGemini([hangUntilAbort, okStep(RETRY_CLAIM)]);
+  const verdict = await geminiVerdict(RETRY_CLAIM, retryOpts(mock, { timeoutMs: 20 }));
+  assert.equal(verdict.source, "gemini");
+  assert.equal(mock.state.calls, 2);
+});
+
+test("retry: non-retryable 400 fails fast with one attempt", async () => {
+  const mock = sequenceGemini([httpStep(400), okStep(RETRY_CLAIM)]);
+  await assert.rejects(geminiVerdict(RETRY_CLAIM, retryOpts(mock)), /400/);
+  assert.equal(mock.state.calls, 1);
+  assert.deepEqual(mock.state.sleeps, []);
+});
+
+test("fallback: 503 on every attempt lands in labelled Counter mode", async () => {
+  const mock = sequenceGemini([httpStep(503)]);
+  const breaker = new CircuitBreaker({});
+  const body = await challengeVerdict(RETRY_CLAIM, { ...retryOpts(mock), breaker });
+  assert.equal(body.source, "counter-mode");
+  assert.match(body.notice, /Gemini is unavailable/);
+  assert.equal(mock.state.calls, 3);
+  // One visitor request counts once against the breaker, not per attempt,
+  // and a fallback body must never enter the cache.
+  assert.equal(breaker.failures, 1);
+  assert.equal(breaker.isOpen(), false);
+  assert.equal(isCacheableVerdict(body), false);
+});
+
+test("fallback: flaky 503 then success stays Gemini and is cacheable", async () => {
+  const mock = sequenceGemini([httpStep(503), okStep(RETRY_CLAIM)]);
+  const breaker = new CircuitBreaker({});
+  breaker.recordFailure();
+  const body = await challengeVerdict(RETRY_CLAIM, { ...retryOpts(mock), breaker });
+  assert.equal(body.source, "gemini");
+  assert.equal(body.notice, undefined);
+  assert.equal(breaker.failures, 0);
+  assert.equal(isCacheableVerdict(body), true);
+});
+
+test("circuit breaker defaults are soft: 5 failures, 30s cooldown", () => {
+  const breaker = new CircuitBreaker({});
+  const now = Date.now();
+  for (let i = 0; i < 4; i += 1) breaker.recordFailure(now);
+  assert.equal(breaker.isOpen(now), false);
+  breaker.recordFailure(now);
+  assert.equal(breaker.isOpen(now), true);
+  assert.equal(breaker.isOpen(now + 30001), false);
 });
 
 test("rate limiter caps per minute and per day", () => {

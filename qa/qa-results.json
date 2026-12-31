@@ -92,7 +92,7 @@
   {
     "name": "desktop verdict card download",
     "ok": true,
-    "detail": "139833"
+    "detail": "140866"
   },
   {
     "name": "desktop console clean",
@@ -192,10 +192,110 @@
   {
     "name": "mobile verdict card download",
     "ok": true,
-    "detail": "139833"
+    "detail": "140866"
   },
   {
     "name": "mobile console clean",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "filter keeps keyboard focus",
+    "ok": true,
+    "detail": "BUTTON"
+  },
+  {
+    "name": "focus outline is ink not highlighter",
+    "ok": true,
+    "detail": "rgb(23, 35, 59)"
+  },
+  {
+    "name": "open proof target at least 44px",
+    "ok": true,
+    "detail": "44"
+  },
+  {
+    "name": "search target at least 44px",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "claim input described by counter",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "receipt is not one giant live region",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "loading skeleton visible",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "loading aria-busy true",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "presets aria-disabled while loading",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "loading receipt inside mobile viewport",
+    "ok": true,
+    "detail": "16.078125"
+  },
+  {
+    "name": "focus lands on verdict stamp",
+    "ok": true,
+    "detail": "P#verdictStamp"
+  },
+  {
+    "name": "announcer speaks verdict",
+    "ok": true,
+    "detail": "Verdict: Unproven. Honest version: I built mostly solo, but "
+  },
+  {
+    "name": "native share called with verdict and url",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "copied markdown includes challenge url",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "error state visible with retry",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "error keeps previous verdict on receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "retry recovers to a verdict",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "long verdict PNG grows past 860px instead of clipping",
+    "ok": true,
+    "detail": "height=1268"
+  },
+  {
+    "name": "long unbroken claim does not overflow receipt",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "320px no horizontal overflow",
     "ok": true,
     "detail": ""
   },
