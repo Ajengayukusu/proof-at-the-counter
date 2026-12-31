@@ -113,7 +113,7 @@ function visibleCards() {
   return state.cards.filter((c) => {
     if (state.filter !== "All" && c.outcome !== state.filter) return false;
     if (!q) return true;
-    return `${c.title} ${c.claim} ${c.summary} ${c.lesson}`.toLowerCase().includes(q);
+    return `${c.id} ${c.title} ${c.claim} ${c.summary} ${c.lesson} ${c.outcome} ${c.proofLevel} ${c.dateLabel}`.toLowerCase().includes(q);
   });
 }
 

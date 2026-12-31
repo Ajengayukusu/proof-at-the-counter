@@ -309,6 +309,55 @@ test("fallback: flaky 503 then success stays Gemini and is cacheable", async () 
   assert.equal(isCacheableVerdict(body), true);
 });
 
+test("counter mode reads negation and explicit supported facts", () => {
+  const cases = [
+    ["MuxPort has no real customers yet", "Supported", "muxport-submitted-testnet"],
+    ["Ajeng built mostly solo in 2026", "Supported", "counter-life-2026"],
+    ["Reprise has 226 tests", "Supported", "reprise-submitted-226-tests"],
+    ["PULSE TRIAD has 158 tests", "Supported", "pulse-triad-submitted"],
+    ["Ajeng won zero contests that she can claim", "Supported", "zero-wins-claimed-2026"],
+    ["Ajeng did not win any hackathon in 2026", "Supported", "zero-wins-claimed-2026"],
+    ["Ajeng won many hackathons in 2026", "Overstated", null],
+    ["MuxPort has real customers", "Overstated", null],
+    ["The moon is made of cheese", "Unproven", null],
+  ];
+  for (const [claim, expected, citation] of cases) {
+    const verdict = counterModeVerdict(claim);
+    assert.equal(verdict.verdict, expected, claim);
+    assert.equal(verdict.source, "counter-mode", claim);
+    if (citation) assert.ok(verdict.citationIds.includes(citation), claim);
+    for (const id of verdict.citationIds) assert.ok(cardById.has(id), claim);
+    assert.ok(validateVerdict(verdict, verdict.citationIds).ok, claim);
+  }
+  assert.notEqual(counterModeVerdict("Ajeng has no customers yet").verdict, "Overstated");
+  assert.notEqual(counterModeVerdict("Reprise has 9999 tests").verdict, "Supported");
+});
+
+test("gemini honest version claiming year long work is rejected for curated preset", async () => {
+  const claim = "I shipped all year, so 2026 proved I am ready.";
+  const payload = {
+    verdict: "Overstated",
+    correctedClaim: "Ajeng worked all year in 2026.",
+    explanation: "She shipped through the year but won nothing confirmed.",
+    citationIds: retrieve(claim).map((r) => r.id).slice(0, 2),
+    missingProof: "A confirmed win or real users.",
+    ruleLearned: "Volume is not readiness.",
+  };
+  assert.equal(validateVerdict(payload, payload.citationIds).ok, false);
+  const body = await challengeVerdict(claim, {
+    apiKey: "test-key-not-real",
+    model: "gemini-3.5-flash-lite",
+    fetchImpl: fakeGemini(payload),
+    sleepImpl: async () => {},
+  });
+  assert.equal(body.source, "counter-mode");
+  assert.equal(
+    body.correctedClaim,
+    "I shipped hard in late 2026 and learned in public, but the results do not yet prove I am ready."
+  );
+  assert.ok(!/\ball year\b/i.test(body.correctedClaim));
+});
+
 test("circuit breaker defaults are soft: 5 failures, 30s cooldown", () => {
   const breaker = new CircuitBreaker({});
   const now = Date.now();
