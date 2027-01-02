@@ -25,7 +25,7 @@ category. No login, no wallet, no API key from the judge.
 
 ## Proof
 
-- `npm test` runs 30 tests: data boundaries, preset verdicts, hostile
+- `npm test` runs 32 tests: data boundaries, preset verdicts, hostile
   input, citation validation, the Gemini request contract with an injected
   fetch, rate limiter, circuit breaker, and HTTP endpoints.
 - `qa/playwright_qa.py` drives Chromium at 1440 and 390 widths: cold open,

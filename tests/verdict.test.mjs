@@ -143,7 +143,7 @@ test("gemini contract: structured JSON accepted after validation", async () => {
   assert.equal(verdict.verdict, "Overstated");
 });
 
-test("gemini contract: invented citation is rejected whole, never retried", async () => {
+test("gemini contract: invented citation is rejected whole, correction retry can recover", async () => {
   const payload = {
     verdict: "Supported",
     correctedClaim: "A corrected claim with enough length.",
@@ -152,21 +152,20 @@ test("gemini contract: invented citation is rejected whole, never retried", asyn
     missingProof: "Missing proof named here.",
     ruleLearned: "A short rule sentence.",
   };
-  let calls = 0;
-  const counting = async (url, options) => {
-    calls += 1;
-    return fakeGemini(payload)(url, options);
-  };
-  await assert.rejects(
-    geminiVerdict("Any claim here.", {
-      apiKey: "test-key-not-real",
-      model: "gemini-3.5-flash-lite",
-      fetchImpl: counting,
-      sleepImpl: async () => {},
-    }),
-    /rejected/
-  );
-  assert.equal(calls, 1);
+  const claim = "SponsorGuard finished in the Pharos Top 5.";
+  const mock = sequenceGemini([
+    (url, options) => fakeGemini(payload)(url, options),
+    okStep(claim),
+  ]);
+  const verdict = await geminiVerdict(claim, {
+    apiKey: "test-key-not-real",
+    model: "gemini-3.5-flash-lite",
+    fetchImpl: mock.fetchImpl,
+    sleepImpl: mock.sleepImpl,
+  });
+  assert.equal(verdict.source, "gemini");
+  assert.equal(mock.state.calls, 2);
+  for (const id of verdict.citationIds) assert.ok(cardById.has(id));
 });
 
 test("gemini contract: http failure throws for fallback after retries", async () => {
@@ -393,4 +392,68 @@ test("circuit breaker opens after threshold and cools down", () => {
   assert.equal(breaker.isOpen(now + 61000), false);
   breaker.recordSuccess();
   assert.equal(breaker.failures, 0);
+});
+
+test("correction retry: banned year long answer then compliant late 2026 answer stays Gemini", async () => {
+  const claim = "I shipped all year, so 2026 proved I am ready.";
+  const ids = retrieve(claim).map((r) => r.id).slice(0, 2);
+  const bad = {
+    verdict: "Overstated",
+    correctedClaim: "Ajeng worked all year in 2026.",
+    explanation: "She shipped through the year but won nothing confirmed.",
+    citationIds: ids,
+    missingProof: "A confirmed win or real users.",
+    ruleLearned: "Volume is not readiness.",
+  };
+  const good = {
+    verdict: "Overstated",
+    correctedClaim:
+      "Ajeng shipped hard in late 2026, mainly Nov and Dec, but the results do not yet prove she is ready.",
+    explanation:
+      "The curated proof sits in Nov and Dec 2026, with no confirmed contest win safe to claim at the snapshot.",
+    citationIds: ids,
+    missingProof: "A confirmed win or real users.",
+    ruleLearned: "Volume in late 2026 is not readiness.",
+  };
+  const prompts = [];
+  const step = (payload) => (url, options) => {
+    prompts.push(JSON.parse(options.body).contents[0].parts[0].text);
+    return fakeGemini(payload)(url, options);
+  };
+  const mock = sequenceGemini([step(bad), step(good)]);
+  const body = await challengeVerdict(claim, { ...retryOpts(mock), breaker: new CircuitBreaker({}) });
+  assert.equal(body.source, "gemini");
+  assert.equal(body.verdict, "Overstated");
+  assert.equal(body.correctedClaim, good.correctedClaim);
+  assert.ok(!/\b(all year|throughout the year|through the year)\b/i.test(body.correctedClaim));
+  assert.equal(body.notice, undefined);
+  assert.equal(mock.state.calls, 2);
+  assert.match(prompts[1], /CORRECTION REQUIRED/);
+  assert.match(prompts[1], /late 2026, mainly Nov and Dec/);
+  assert.equal(isCacheableVerdict(body), true);
+});
+
+test("correction retry: every answer banned lands in curated fallback with rejected notice", async () => {
+  const claim = "I shipped all year, so 2026 proved I am ready.";
+  const bad = {
+    verdict: "Overstated",
+    correctedClaim: "Ajeng worked all year in 2026.",
+    explanation: "She shipped through the year but won nothing confirmed.",
+    citationIds: retrieve(claim).map((r) => r.id).slice(0, 2),
+    missingProof: "A confirmed win or real users.",
+    ruleLearned: "Volume is not readiness.",
+  };
+  const step = (url, options) => fakeGemini(bad)(url, options);
+  const mock = sequenceGemini([step, step, step]);
+  const body = await challengeVerdict(claim, { ...retryOpts(mock), breaker: new CircuitBreaker({}) });
+  assert.equal(body.source, "counter-mode");
+  assert.equal(
+    body.correctedClaim,
+    "I shipped hard in late 2026 and learned in public, but the results do not yet prove I am ready."
+  );
+  assert.match(body.notice, /did not pass the archive evidence check/);
+  assert.doesNotMatch(body.notice, /Gemini is unavailable/);
+  // First answer plus two correction retries, then honest fallback.
+  assert.equal(mock.state.calls, 3);
+  assert.equal(isCacheableVerdict(body), false);
 });
